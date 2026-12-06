@@ -8,4 +8,8 @@ Illuminate\Support\Facades\Schema::dropIfExists('comments');
 Illuminate\Support\Facades\Schema::dropIfExists('likes');
 Illuminate\Support\Facades\Schema::dropIfExists('works');
 
-echo "Dropped leftover tables\n";
+Illuminate\Support\Facades\DB::table('migrations')
+    ->where('migration', 'like', '2026_12_06_06460%')
+    ->delete();
+
+echo "Dropped leftover tables and migration records\n";
