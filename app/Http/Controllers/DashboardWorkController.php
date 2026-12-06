@@ -135,19 +135,41 @@ class DashboardWorkController extends Controller
 
         $path = $request->file('image')->store('works/covers', 'public');
 
-        return '/storage/'.$path;
+        return Storage::disk('public')->url($path);
     }
 
     private function deleteStoredCover(?string $imageUrl): void
     {
-        if (! $imageUrl || ! str_starts_with($imageUrl, '/storage/')) {
-            return;
-        }
+        $path = $this->storedCoverPath($imageUrl);
 
-        $path = Str::after($imageUrl, '/storage/');
-        if ($path !== '') {
+        if ($path !== null) {
             Storage::disk('public')->delete($path);
         }
+    }
+
+    private function storedCoverPath(?string $imageUrl): ?string
+    {
+        if (! $imageUrl) {
+            return null;
+        }
+
+        $localPrefix = '/storage/';
+        if (str_starts_with($imageUrl, $localPrefix)) {
+            $path = Str::after($imageUrl, $localPrefix);
+
+            return $path !== '' ? $path : null;
+        }
+
+        $diskUrl = Storage::disk('public')->url('');
+        $baseUrl = rtrim($diskUrl, '/').'/';
+
+        if ($baseUrl !== '/' && str_starts_with($imageUrl, $baseUrl)) {
+            $path = Str::after($imageUrl, $baseUrl);
+
+            return $path !== '' ? $path : null;
+        }
+
+        return null;
     }
 
     /**
